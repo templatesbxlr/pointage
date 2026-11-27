@@ -1,0 +1,209 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Bruxselair · Pointage</title><style>.brand{font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#ff7a59;margin:4px 0 0}</style><script>if (new URLSearchParams(location.search).get('p') === 'respo') location.replace('respo.html' + location.search);</script><script>
+// Appels au script Google en ANONYME (sans les comptes Google du téléphone)
+// Une copie de l'app par événement : le QR porte « ?e=<identifiant du script de l'événement> ». Sans ?e= : "" (Listen 2026).
+var API_URL = (function () { var e = new URLSearchParams(location.search).get('e');
+  return (e && /^[A-Za-z0-9_-]{20,150}$/.test(e)) ? 'https://script.google.com/macros/s/' + e + '/exec' : ""; })();
+if (!API_URL) document.addEventListener('DOMContentLoaded', function () {     // lien sans événement (?e=) : rien à charger
+  document.body.innerHTML = '<div class="wrap">' + "<p class=\"brand\">Bruxselair</p>" + '<h1>Lien incomplet</h1><div class="err" style="display:block">Scanne le QR code de ton événement (ou demande le lien à la prod).</div></div>'; });
+function callApi(fn, args, ok, ko) {
+  if (!API_URL) return;                                              // lien incomplet : message affiché, aucun appel
+  fetch(API_URL, { method: 'POST', credentials: 'omit', redirect: 'follow', body: JSON.stringify({ fn: fn, args: args }) })
+    .then(function (r) { return r.text(); })
+    .then(function (t) { try { return JSON.parse(t); } catch (e) { return { ok: false, error: 'Le script Google ne répond pas comme prévu : vérifie qu’il a bien la dernière version (PointageApp.gs) et qu’il est redéployé en « Nouvelle version ».' }; } })
+    .then(function (j) { if (j.ok) { ok && ok(j.data); } else { ko && ko({ message: j.error }); } })
+    .catch(function () { ko && ko({ message: 'Pas de connexion internet. Réessaie dans un instant.' }); });
+}
+window.google = { script: { get run() {
+  var s = null, f = null, p = new Proxy({}, { get: function (t, k) {
+    if (k === 'withSuccessHandler') return function (x) { s = x; return p; };
+    if (k === 'withFailureHandler') return function (x) { f = x; return p; };
+    return function () { callApi(k, [].slice.call(arguments), s, f); };
+  } });
+  return p;
+} } };
+</script><style>
+*{box-sizing:border-box}body{font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;margin:0;background:#14142b;color:#fff}
+.wrap{max-width:560px;margin:0 auto;padding:18px}h1{font-size:22px;margin:6px 0 2px}h1 span{color:#ff7a59}.sub{color:#b9b9d0;margin:0 0 18px;font-size:14px}
+label{display:block;font-size:13px;color:#b9b9d0;margin:14px 0 6px}select,input{width:100%;padding:14px;font-size:17px;border-radius:12px;border:1px solid #3a3a5c;background:#22223d;color:#fff}
+button{width:100%;padding:16px;font-size:17px;font-weight:700;border:0;border-radius:12px;background:#ff7a59;color:#14142b;margin-top:20px;cursor:pointer}
+button.sec{background:#2e2e52;color:#fff;font-weight:600}button.small{width:auto;padding:9px 12px;font-size:14px;margin:0}button:disabled{opacity:.5}
+.err{background:#5c1d2a;color:#ffd5dc;padding:12px;border-radius:10px;margin-top:14px;display:none}.ok{text-align:center;padding:30px 10px}
+.big{font-size:56px;font-weight:800;color:#7ee0a1;margin:10px 0}.sugg{background:#22223d;border:1px solid #3a3a5c;border-radius:12px;margin-top:4px}
+.sugg div{padding:12px 14px;border-bottom:1px solid #2e2e52;cursor:pointer}.warn{color:#ffd27a}
+.card{background:#22223d;border-radius:12px;padding:12px;margin:8px 0;display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center}
+.card.done{background:#1c1c33;border:1px dashed #4a4a72}.card.done .nm{color:#d8d8ea}.edit{font-size:12px;color:#8f8fb5;grid-column:1/3}.nm{font-weight:700}.pt{font-size:12px;color:#b9b9d0}.row{display:flex;gap:8px;align-items:center;grid-column:1/3}
+.row input{padding:8px;font-size:16px;width:110px}.tag{font-size:12px;background:#2e2e52;padding:3px 8px;border-radius:8px}
+.card.multi{border:2px solid #ff4d5e;background:#3a1d2b;opacity:1}.gps{color:#ffb86b;font-size:13px;font-weight:700;margin-top:3px}.alt{color:#ff9aa5;font-size:13px;font-weight:700;margin-top:3px}
+.card.prevu{background:transparent;border:1px dashed #5a5a85}.card.prevu .nm{color:#b9b9d0}.sec2{background:#2e7d32;color:#fff}
+.who{font-size:13px;color:#b9b9d0;margin:-8px 0 8px}.who a{color:#ff7a59}.hi{padding:8px 0;border-bottom:1px solid #2e2e52;font-size:14px}.hq{color:#ff7a59;font-weight:700}.hp{font-size:12px;color:#8f8fb5;margin-top:2px}
+.modal{position:fixed;inset:0;background:rgba(5,5,15,.75);display:none;align-items:center;justify-content:center;padding:20px;z-index:9}
+.box{background:#22223d;border-radius:16px;padding:22px;max-width:380px;width:100%;text-align:center}.box h2{margin:0 0 8px;font-size:22px}
+.box p{color:#c9c9e0;margin:0 0 4px}.yn{display:flex;gap:10px;margin-top:18px}.yn button{margin:0}.yn .non{background:#2e2e52;color:#fff}
+.grp{margin-top:18px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#ff7a59}.bar{display:flex;gap:8px;margin:12px 0}.bar button{margin:0}
+</style><style>
+#choix{display:none}#choix .bigbtn{display:block;width:100%;padding:26px 16px;font-size:22px;font-weight:800;border:0;border-radius:16px;margin-top:18px;cursor:pointer}
+#choix .st{background:#ff7a59;color:#14142b}#choix .rp{background:#2e2e52;color:#fff}#choix .bigbtn small{display:block;font-size:14px;font-weight:500;margin-top:6px;opacity:.85}
+</style></head><body><div class="wrap" style="padding-bottom:0"><p class="brand">Bruxselair</p></div><div class="wrap" id="ouvre" style="display:none"><h1>Fiche volontaire</h1><p class="sub">Ouverture de ta fiche…</p></div><div class="wrap" id="choix"><h1 id="cfest">Pointage</h1><p class="sub">Qui es-tu ?</p>
+<button class="bigbtn st" onclick="choisir('staff')">Je suis STAFF<small>Arrivée ou fin de shift</small></button>
+<button class="bigbtn rp" onclick="choisir('respo')">Je suis RESPO / venue manager<small>Code du lieu requis</small></button>
+<a id="cfiche" href="#" target="_blank" rel="noopener" style="display:none;text-decoration:none"><span class="bigbtn" style="background:#22223d;color:#fff;border:1px solid #3a3a5c;text-align:center">✍️ Signer ma fiche volontaire<small>Possible à l'avance, avant ton premier shift</small></span></a></div><div class="wrap" id="app">
+<h1 id="fest">Pointage <span>staff</span></h1><p class="sub">À ton arrivée : lieu, nom et poste. En fin de shift : lieu et nom, puis « Je termine mon shift ».</p>
+<div id="form">
+<label>Lieu</label><select id="lieu"><option value="">Choisis ton lieu…</option></select>
+<label>Prénom et nom</label><input id="nom" autocomplete="off" placeholder="Ex. Camille Dupont"><div class="sugg" id="sugg"></div>
+<label>Poste</label><select id="poste"><option value="">Choisis ton poste…</option></select>
+<button id="go" onclick="pointer()">Je suis arrivé·e</button>
+<button id="fin" class="sec" onclick="demanderFin()">Je termine mon shift</button>
+<a id="lienfiche" href="#" target="_blank" rel="noopener" style="display:none;text-align:center;margin-top:14px;color:#ff7a59;font-weight:700">✍️ Signer ma fiche volontaire (à faire une fois, même à l'avance)</a>
+<div id="conf" class="err" style="background:#2e2e52;color:#fff"></div>
+<p class="sub" style="margin-top:10px">📍 Ta position est vérifiée : tu dois être sur ton lieu (à moins de 100 m) pour pointer ton arrivée et pour terminer ton shift.</p><div class="err" id="err"></div>
+</div>
+<div id="done" class="ok" style="display:none"></div>
+<div id="fichebox" style="display:none">
+<p class="sub">Fiche bénévole de cet événement : à signer une fois par événement, même à l'avance. Tes données restent privées (paiement et convention uniquement).</p>
+<a id="f_conv" href="#" target="_blank" rel="noopener" onclick="CONV_LU=true" style="display:none;margin:6px 0 4px;padding:12px;border:1px solid #ff7a59;border-radius:12px;color:#ff7a59;font-weight:700;text-align:center;text-decoration:none">📄 Lire la fiche bénévole de l'événement</a>
+<label>Prénom</label><input id="f_prenom" autocomplete="given-name">
+<label>Nom</label><input id="f_nom" autocomplete="family-name">
+<label>Rue</label><input id="f_rue" autocomplete="address-line1">
+<div style="display:flex;gap:8px"><div style="flex:1"><label>Numéro</label><input id="f_numero"></div><div style="flex:1"><label>Code postal</label><input id="f_cp" inputmode="numeric" autocomplete="postal-code"></div></div>
+<label>Ville</label><input id="f_ville" autocomplete="address-level2">
+<label>Téléphone</label><input id="f_tel" type="tel" autocomplete="tel">
+<label>Email (facultatif)</label><input id="f_email" type="email" autocomplete="email">
+<label>Numéro national (au dos de ta carte d'identité)</label><input id="f_nn" inputmode="numeric" placeholder="00.00.00-000.00">
+<label>IBAN (compte pour le paiement)</label><input id="f_iban" placeholder="BE00 0000 0000 0000" autocapitalize="characters">
+<label>Signature : signe avec ton doigt dans le cadre</label><canvas id="f_sig" style="width:100%;height:170px;background:#fff;border-radius:12px;touch-action:none;display:block"></canvas>
+<button class="small sec" style="margin-top:8px" onclick="effacerSig()">Effacer la signature</button>
+<label style="display:flex;gap:10px;align-items:flex-start;color:#fff;font-size:14px"><input type="checkbox" id="f_ok" style="width:auto;margin-top:3px"><span id="f_oktxt">Je certifie que ces informations sont exactes et j'accepte la fiche bénévole de cet événement.</span></label>
+<button id="f_go" onclick="envoyerFiche()">Signer ma fiche</button><div class="err" id="f_err"></div>
+</div>
+</div>
+<script>
+var LIEU_URL = (new URLSearchParams(location.search).get('lieu') || ''), timer = null, LIEN_FICHE = '', FICHE_INTERNE = false, SIG_VIDE = true, CONVENTION = '', CONV_LU = false, CLE_MOI = 'pointage_moi_' + ((location.search.match(/[?&]e=([^&]+)/) || [])[1] || 'listen');
+function $(i){return document.getElementById(i)}
+function err(m){var e=$('err');e.textContent=m;e.style.display=m?'block':'none'}
+google.script.run.withSuccessHandler(function(d){
+  FICHE_INTERNE = !d.lienFiche && !!d.ficheInterne; CONVENTION = d.convention || '';
+  if (CONVENTION) { $('f_conv').href = CONVENTION; $('f_conv').style.display = 'block'; $('f_conv').textContent = '📄 Lire la fiche bénévole · ' + d.festival;
+    $('f_oktxt').textContent = 'J’ai lu la fiche bénévole « ' + d.festival + ' », je certifie que ces informations sont exactes et je l’accepte.'; }
+  LIEN_FICHE = d.lienFiche || (FICHE_INTERNE ? lienFicheInterne() : '');
+  if (/[?&]p=fiche(&|$)/.test(location.search)) {           // lien direct « fiche volontaire » : on ouvre la fiche, rien d'autre
+    if (FICHE_INTERNE) { if ($('ouvre')) $('ouvre').style.display = 'none'; $('app').style.display = 'block'; ouvrirFiche(); $('fest').innerHTML = d.festival + ' · <span>fiche</span>'; return; }
+    if (LIEN_FICHE) { location.replace(LIEN_FICHE); return; }
+    $('app').innerHTML = '<h1>Fiche volontaire</h1><div class="err" style="display:block">Le lien de la fiche n’est pas encore configuré : préviens la prod.</div>'; return;
+  }
+  if (LIEN_FICHE) { var lf = $('lienfiche'); lf.href = LIEN_FICHE; lf.style.display = 'block'; if (FICHE_INTERNE) lf.removeAttribute('target');
+    var cf = $('cfiche'); if (cf) { cf.href = LIEN_FICHE; cf.style.display = 'block'; if (FICHE_INTERNE) cf.removeAttribute('target'); } } $('fest').innerHTML = d.festival + ' · <span>pointage</span>'; if ($('cfest')) $('cfest').innerHTML = d.festival + ' · <span>pointage</span>';
+  d.lieux.forEach(function(l){var o=document.createElement('option');o.textContent=l;o.value=l;$('lieu').appendChild(o)});
+  d.postes.forEach(function(p){var o=document.createElement('option');o.textContent=p;o.value=p;$('poste').appendChild(o)});
+  if (LIEU_URL) $('lieu').value = LIEU_URL;
+  try { var m = JSON.parse(localStorage.getItem(CLE_MOI) || 'null');
+    if (m) { if (!LIEU_URL && m.lieu) $('lieu').value = m.lieu; if (m.nom) $('nom').value = m.nom; if (m.poste) $('poste').value = m.poste; } } catch (e) {}
+}).withFailureHandler(function(e){err('Impossible de charger les lieux : ' + e.message)}).apiInit();
+function lienFicheInterne(){ var q = new URLSearchParams(location.search); q.set('p', 'fiche'); return location.pathname + '?' + q.toString(); }
+function ouvrirFiche(){
+  $('form').style.display='none'; $('done').style.display='none'; $('fichebox').style.display='block';
+  document.querySelector('#app .sub').style.display='none';
+  var n = ($('nom').value || '').trim().split(/\s+/); if (n.length > 1 && !$('f_prenom').value) { $('f_prenom').value = n.shift(); $('f_nom').value = n.join(' '); }
+  initSig(); window.scrollTo(0, 0);
+}
+function initSig(){
+  var c=$('f_sig'); if (c.dataset.ok) return; c.dataset.ok='1';
+  var r=window.devicePixelRatio||1; c.width=c.clientWidth*r; c.height=c.clientHeight*r;
+  var x=c.getContext('2d'); x.scale(r,r); x.lineWidth=2.4; x.lineCap='round'; x.lineJoin='round'; x.strokeStyle='#111'; var on=false;
+  function pos(e){ var b=c.getBoundingClientRect(), t=e.touches?e.touches[0]:e; return [t.clientX-b.left, t.clientY-b.top]; }
+  function down(e){ on=true; var p=pos(e); x.beginPath(); x.moveTo(p[0],p[1]); e.preventDefault(); }
+  function move(e){ if(!on) return; var p=pos(e); x.lineTo(p[0],p[1]); x.stroke(); SIG_VIDE=false; e.preventDefault(); }
+  function up(){ on=false; }
+  c.addEventListener('mousedown',down); c.addEventListener('mousemove',move); window.addEventListener('mouseup',up);
+  c.addEventListener('touchstart',down,{passive:false}); c.addEventListener('touchmove',move,{passive:false}); c.addEventListener('touchend',up);
+}
+function effacerSig(){ var c=$('f_sig'); c.getContext('2d').clearRect(0,0,c.width,c.height); SIG_VIDE=true; }
+function ferr(m){ var e=$('f_err'); e.textContent=m; e.style.display=m?'block':'none'; }
+function envoyerFiche(){
+  ferr(''); var v=function(i){ return $(i).value.trim(); };
+  var f={ prenom:v('f_prenom'), nom:v('f_nom'), rue:v('f_rue'), numero:v('f_numero'), cp:v('f_cp'), ville:v('f_ville'), tel:v('f_tel'), email:v('f_email'), nn:v('f_nn'), iban:v('f_iban'), accord:$('f_ok').checked };
+  if(!f.prenom||!f.nom||!f.rue||!f.numero||!f.cp||!f.ville||!f.tel||!f.nn||!f.iban) return ferr('Remplis tous les champs (seul l’email est facultatif).');
+  if(SIG_VIDE) return ferr('Signe dans le cadre blanc avec ton doigt.');
+  if(CONVENTION && !CONV_LU) return ferr('Ouvre d’abord la fiche bénévole (bouton orange en haut) et lis-la.');
+  if(!f.accord) return ferr('Coche la case de confirmation.');
+  f.lu = CONV_LU;
+  var b=$('f_go'); b.disabled=true; b.textContent='Enregistrement…';
+  google.script.run.withSuccessHandler(function(r){
+    retenir($('lieu').value, f.prenom + ' ' + f.nom, $('poste').value);
+    $('fichebox').style.display='none';
+    $('done').innerHTML='<div>Merci ' + r.prenom + ' !</div><div class="big">✓</div><div>Ta fiche bénévole est signée pour cet événement.</div><p class="sub">Tu n’as plus rien à faire : le jour J, pointe simplement ton arrivée avec le QR.</p>';
+    $('done').style.display='block'; window.scrollTo(0,0);
+  }).withFailureHandler(function(e){ b.disabled=false; b.textContent='Signer ma fiche'; ferr(e.message); }).apiSignerFiche(f, $('f_sig').toDataURL('image/png'));
+}
+function retenir(l,n,p){ try { localStorage.setItem(CLE_MOI, JSON.stringify({lieu:l, nom:n, poste:p})); } catch (e) {} }
+function demanderFin(){
+  err(''); var n=$('nom').value.trim(); if(!n) return err('Indique ton prénom et ton nom.');
+  var h=new Date(), hh=('0'+h.getHours()).slice(-2)+':'+('0'+h.getMinutes()).slice(-2), c=$('conf');
+  c.innerHTML='<b>Terminer ton shift maintenant (' + hh + ') ?</b><div style="display:flex;gap:8px;margin-top:10px"><button class="small" style="flex:1;padding:14px" onclick="finir()">Oui, je termine</button><button class="small sec" style="flex:1;padding:14px" onclick="annulerFin()">Non</button></div>';
+  c.style.display='block';
+}
+function annulerFin(){ $('conf').style.display='none'; }
+function finir(){
+  $('conf').style.display='none'; err('');
+  var l=$('lieu').value, n=$('nom').value.trim(), b=$('fin');
+  b.disabled=true; b.textContent='Vérification de ta position…';
+  position(function(geo){
+    b.textContent='Enregistrement…';
+    google.script.run.withSuccessHandler(function(r){
+      b.disabled=false; b.textContent='Je termine mon shift'; retenir(r.lieu, n, r.poste);
+      $('form').style.display='none';
+      $('done').innerHTML='<div>Merci ' + r.prenom + ' !</div><div class="big">' + r.heure + '</div><div>Fin de shift enregistrée · ' + r.lieu + ' · ' + r.poste + '</div><p class="sub">Arrivée : ' + r.arrivee + '. Note aussi ta fin sur la feuille papier.</p>' +
+        (r.signee?'':'<p class="warn">⚠ Pas de fiche volontaire signée à ton nom : sans elle, tu ne peux pas être payé·e.</p>' +
+          (LIEN_FICHE?'<a href="' + LIEN_FICHE + '"' + (FICHE_INTERNE?'':' target="_blank" rel="noopener"') + '><button>Signer ma fiche volontaire</button></a>':'')) +
+        '<button class="sec" onclick="location.reload()">Retour</button>';
+      $('done').style.display='block';
+    }).withFailureHandler(function(e){ b.disabled=false; b.textContent='Je termine mon shift'; err(e.message); }).apiFinir(l,n,geo);
+  });
+}
+$('nom').addEventListener('input', function(){
+  clearTimeout(timer); var q=this.value; $('sugg').innerHTML='';
+  if (q.length<2) return;
+  timer=setTimeout(function(){google.script.run.withSuccessHandler(function(l){
+    $('sugg').innerHTML=''; l.forEach(function(n){var d=document.createElement('div');d.textContent=n;
+      d.onclick=function(){$('nom').value=n;$('sugg').innerHTML=''};$('sugg').appendChild(d)})}).apiChercherNoms(q)},300);
+});
+function position(cb){
+  if(!navigator.geolocation) return cb({err:'indispo'});
+  var fini=false, t=setTimeout(function(){ if(!fini){ fini=true; cb({err:'delai'}); } }, 12000);
+  navigator.geolocation.getCurrentPosition(
+    function(q){ if(fini) return; fini=true; clearTimeout(t); cb({lat:q.coords.latitude, lng:q.coords.longitude, acc:Math.round(q.coords.accuracy)}); },
+    function(e){ if(fini) return; fini=true; clearTimeout(t); cb({err: e.code===1 ? 'refus' : 'indispo'}); },
+    {enableHighAccuracy:true, timeout:10000, maximumAge:60000});
+}
+function pointer(transfert){
+  err(''); var l=$('lieu').value, n=$('nom').value.trim(), p=$('poste').value;
+  if(!l||!n||!p) return err('Remplis les 3 champs.');
+  $('go').disabled=true; $('go').textContent='Vérification de ta position…';
+  position(function(geo){ $('go').textContent='Enregistrement…'; envoyer(l,n,p,transfert,geo); });
+}
+function envoyer(l,n,p,transfert,geo){
+  google.script.run.withSuccessHandler(function(r){
+    $('go').disabled=false; $('go').textContent='Je suis arrivé·e';
+    if(r.deja){
+      if(r.autreLieu){ err('Tu es encore pointé·e à ' + r.lieu + ' (' + r.poste + ') depuis ' + r.heure + '.');
+        var b=document.createElement('button'); b.className='sec'; b.textContent='Je change de lieu : terminer à ' + r.lieu + ' et commencer ici';
+        b.onclick=function(){ b.remove(); pointer(true); }; $('err').appendChild(b); return; }
+      return err('Tu es déjà pointé·e ici (' + r.poste + ') depuis ' + r.heure + '. Si c\'est une erreur, vois ton respo.'); }
+    retenir(l,n,p); $('form').style.display='none';
+    $('done').innerHTML=(r.transfere?'<p class="warn">Fin enregistrée à ' + r.transfere + ' à ' + r.heure + '.</p>':'') + '<div>Bienvenue ' + r.prenom + ' !</div><div class="big">' + r.heure + '</div><div>' + r.lieu + ' · ' + r.poste + '</div>' +
+      (r.signee?'':'<p class="warn">⚠ Pas de fiche volontaire signée à ton nom : signe-la avant la fin de ton shift.</p>' +
+        (LIEN_FICHE?'<a href="' + LIEN_FICHE + '"' + (FICHE_INTERNE?'':' target="_blank" rel="noopener"') + '><button>Signer ma fiche volontaire</button></a>':'')) +
+      '<button class="sec" onclick="location.reload()">Pointer quelqu\'un d\'autre</button>';
+    $('done').style.display='block';
+  }).withFailureHandler(function(e){$('go').disabled=false;$('go').textContent='Je suis arrivé·e';err(e.message)}).apiPointer(l,n,p,!!transfert,geo);
+}
+</script><script>
+(function(){ var q = new URLSearchParams(location.search);
+  if (!q.get('p')) { document.getElementById('app').style.display = 'none'; document.getElementById('choix').style.display = 'block'; }
+  if (q.get('p') === 'fiche') { document.getElementById('app').style.display = 'none'; document.getElementById('ouvre').style.display = 'block';
+    setTimeout(function(){ document.getElementById('app').style.display = 'block'; document.getElementById('ouvre').style.display = 'none'; }, 15000); } })();
+function choisir(r){ var q = new URLSearchParams(location.search); q.set('p', r);
+  if (r === 'respo') { location.href = 'respo.html?' + q.toString(); return; }
+  history.replaceState(null, '', '?' + q.toString());
+  document.getElementById('choix').style.display = 'none'; document.getElementById('app').style.display = 'block'; }
+</script></body></html>
