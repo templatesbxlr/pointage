@@ -94,7 +94,7 @@ function rendre(d){
     if(s.prevu){ h+='<div class="card prevu"><div><div class="nm">'+esc(s.nom)+'</div><div class="pt">'+esc(s.planning||'Prévu')+' · pas encore arrivé·e</div></div>'+
        '<button class="small sec2" onclick="maj(\''+s.id+'\',\'arrivee\',\'now\')">Arrivé·e</button>'+
        '<div class="row">Arrivée <input type="time" value="" onchange="maj(\''+s.id+'\',\'arrivee\',this.value)"></div></div>'; return; }
-    h+='<div class="card'+(s.fin?' done':'')+(s.ailleurs?' multi':'')+'"><div><div class="nm">'+esc(s.nom)+'</div><div class="pt">'+(s.fin?('Heures : '+(s.heures!==''?s.heures:'?')):'Présent')+'</div>'+
+    h+='<div class="card'+(s.fin?' done':'')+(s.ailleurs?' multi':'')+'"><div><div class="nm">'+esc(s.nom)+'</div><div class="pt">'+(s.fin?('Heures : '+(s.heures!==''&&!isNaN(s.heures)?Number(s.heures).toFixed(2).replace('.',',')+' h':(s.heures||'?'))):'Présent')+'</div>'+
        (s.ailleurs?'<div class="alt">⚠ Aussi : '+esc(s.ailleurs)+'</div>':'')+(s.gps?'<div class="gps">'+esc(s.gps)+'</div>':'')+'</div>'+
        (s.fin?'<span class="tag">déshifté '+s.fin+'</span>':'<button class="small" onclick="maj(\''+s.id+'\',\'fin\',\'now\')">Déshifter</button>')+
        '<div class="row">Arrivée <input type="time" value="'+s.arrivee+'" onchange="maj(\''+s.id+'\',\'arrivee\',this.value)">'+
