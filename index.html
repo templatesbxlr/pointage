@@ -48,16 +48,17 @@ button.sec{background:#2e2e52;color:#fff;font-weight:600}button.small{width:auto
 <button class="bigbtn rp" onclick="choisir('respo')">Je suis RESPO / venue manager<small>Code du lieu requis</small></button>
 <a id="cfiche" href="#" target="_blank" rel="noopener" style="display:none;text-decoration:none"><span class="bigbtn" style="background:#22223d;color:#fff;border:1px solid #3a3a5c;text-align:center">✍️ Signer ma fiche volontaire<small>Possible à l'avance, avant ton premier shift</small></span></a></div><div class="wrap" id="app">
 <h1 id="fest">Pointage <span>staff</span></h1><p class="sub">À ton arrivée : lieu, nom et poste. En fin de shift : lieu et nom, puis « Je termine mon shift ».</p>
+<div class="err" id="err"></div>
 <div id="form">
 <label>Lieu</label><select id="lieu"><option value="">Choisis ton lieu…</option></select>
 <label>Prénom et nom</label><input id="nom" autocomplete="off" placeholder="Ex. Camille Dupont"><div class="sugg" id="sugg"></div>
 <label>Poste</label><select id="poste"><option value="">Choisis ton poste…</option></select>
 <button id="go" onclick="pointer()">Je suis arrivé·e</button>
 <button id="fin" class="sec" onclick="demanderFin()">Je termine mon shift</button>
-<a id="lienfiche" href="#" target="_blank" rel="noopener" style="display:none;text-align:center;margin-top:14px;color:#ff7a59;font-weight:700">✍️ Signer ma fiche volontaire (à faire une fois, même à l'avance)</a>
-<div id="conf" class="err" style="background:#2e2e52;color:#fff"></div>
-<p class="sub" style="margin-top:10px">📍 Ta position est vérifiée : tu dois être sur ton lieu (à moins de 100 m) pour pointer ton arrivée et pour terminer ton shift.</p><div class="err" id="err"></div>
+<a id="lienfiche" href="#" target="_blank" rel="noopener" style="display:none;text-align:center;margin-top:14px;color:#ff7a59;font-weight:700">✍️ Signer ma fiche bénévole (une fois par événement, même à l'avance)</a>
+<p class="sub" style="margin-top:10px">📍 Ta position est vérifiée : tu dois être sur ton lieu (à moins de 100 m) pour pointer ton arrivée et pour terminer ton shift.</p>
 </div>
+<div id="conf" style="position:fixed;left:0;right:0;top:0;bottom:0;background:rgba(10,10,30,.88);display:none;z-index:50;padding:20px"><div id="confbox" style="max-width:520px;margin:22vh auto 0;background:#2e2e52;border:2px solid #ff7a59;border-radius:16px;padding:22px;color:#fff;font-size:18px;text-align:center"></div></div>
 <div id="done" class="ok" style="display:none"></div>
 <div id="fichebox" style="display:none">
 <p class="sub">Fiche bénévole de cet événement : à signer une fois par événement, même à l'avance. Tes données restent privées (paiement et convention uniquement).</p>
@@ -65,12 +66,13 @@ button.sec{background:#2e2e52;color:#fff;font-weight:600}button.small{width:auto
 <label>Prénom</label><input id="f_prenom" autocomplete="given-name">
 <label>Nom</label><input id="f_nom" autocomplete="family-name">
 <label>Rue</label><input id="f_rue" autocomplete="address-line1">
-<div style="display:flex;gap:8px"><div style="flex:1"><label>Numéro</label><input id="f_numero"></div><div style="flex:1"><label>Code postal</label><input id="f_cp" inputmode="numeric" autocomplete="postal-code"></div></div>
+<div style="display:flex;gap:8px"><div style="flex:1"><label>Numéro</label><input id="f_numero"></div><div style="flex:1"><label>Code postal</label><input id="f_cp" autocomplete="postal-code"></div></div>
 <label>Ville</label><input id="f_ville" autocomplete="address-level2">
 <label>Téléphone</label><input id="f_tel" type="tel" autocomplete="tel">
 <label>Email (facultatif)</label><input id="f_email" type="email" autocomplete="email">
-<label>Numéro national (au dos de ta carte d'identité)</label><input id="f_nn" inputmode="numeric" placeholder="00.00.00-000.00">
-<label>IBAN (compte pour le paiement)</label><input id="f_iban" placeholder="BE00 0000 0000 0000" autocapitalize="characters">
+<label>Pays de ta carte d'identité</label><select id="f_pays" onchange="paysChange()"><option>Belgique</option><option>France</option><option>Pays-Bas</option><option>Luxembourg</option><option>Allemagne</option><option>Espagne</option><option>Italie</option><option>Portugal</option><option>Autre pays</option></select>
+<label id="f_nnlab">Numéro national (au dos de ta carte d'identité)</label><input id="f_nn" inputmode="numeric" placeholder="00.00.00-000.00">
+<label>IBAN (compte pour le paiement, tous pays)</label><input id="f_iban" placeholder="BE.. / FR.. / NL.. suivi des chiffres" autocapitalize="characters">
 <label>Signature : signe avec ton doigt dans le cadre</label><canvas id="f_sig" style="width:100%;height:170px;background:#fff;border-radius:12px;touch-action:none;display:block"></canvas>
 <button class="small sec" style="margin-top:8px" onclick="effacerSig()">Effacer la signature</button>
 <label style="display:flex;gap:10px;align-items:flex-start;color:#fff;font-size:14px"><input type="checkbox" id="f_ok" style="width:auto;margin-top:3px"><span id="f_oktxt">Je certifie que ces informations sont exactes et j'accepte la fiche bénévole de cet événement.</span></label>
@@ -80,7 +82,11 @@ button.sec{background:#2e2e52;color:#fff;font-weight:600}button.small{width:auto
 <script>
 var LIEU_URL = (new URLSearchParams(location.search).get('lieu') || ''), timer = null, LIEN_FICHE = '', FICHE_INTERNE = false, SIG_VIDE = true, CONVENTION = '', CONV_LU = false, CLE_MOI = 'pointage_moi_' + ((location.search.match(/[?&]e=([^&]+)/) || [])[1] || 'listen');
 function $(i){return document.getElementById(i)}
-function err(m){var e=$('err');e.textContent=m;e.style.display=m?'block':'none'}
+function err(m){var e=$('err');e.textContent=m;e.style.display=m?'block':'none';if(m)window.scrollTo(0,0)}
+function montrer(html){ var d=$('done'); d.innerHTML=html; d.style.display='block'; window.scrollTo(0,0); }
+function paysChange(){ var be=$('f_pays').value==='Belgique';
+  $('f_nnlab').textContent = be ? 'Numéro national (au dos de ta carte d’identité)' : 'Numéro d’identification (carte d’identité ou passeport)';
+  $('f_nn').placeholder = be ? '00.00.00-000.00' : 'Ex. 123456789012'; $('f_nn').setAttribute('inputmode', be ? 'numeric' : 'text'); }
 google.script.run.withSuccessHandler(function(d){
   FICHE_INTERNE = !d.lienFiche && !!d.ficheInterne; CONVENTION = d.convention || '';
   if (CONVENTION) { $('f_conv').href = CONVENTION; $('f_conv').style.display = 'block'; $('f_conv').textContent = '📄 Lire la fiche bénévole · ' + d.festival;
@@ -118,10 +124,10 @@ function initSig(){
   c.addEventListener('touchstart',down,{passive:false}); c.addEventListener('touchmove',move,{passive:false}); c.addEventListener('touchend',up);
 }
 function effacerSig(){ var c=$('f_sig'); c.getContext('2d').clearRect(0,0,c.width,c.height); SIG_VIDE=true; }
-function ferr(m){ var e=$('f_err'); e.textContent=m; e.style.display=m?'block':'none'; }
+function ferr(m){ var e=$('f_err'); e.textContent=m; e.style.display=m?'block':'none'; if(m) e.scrollIntoView({block:'center'}); }
 function envoyerFiche(){
   ferr(''); var v=function(i){ return $(i).value.trim(); };
-  var f={ prenom:v('f_prenom'), nom:v('f_nom'), rue:v('f_rue'), numero:v('f_numero'), cp:v('f_cp'), ville:v('f_ville'), tel:v('f_tel'), email:v('f_email'), nn:v('f_nn'), iban:v('f_iban'), accord:$('f_ok').checked };
+  var f={ prenom:v('f_prenom'), nom:v('f_nom'), rue:v('f_rue'), numero:v('f_numero'), cp:v('f_cp'), ville:v('f_ville'), tel:v('f_tel'), email:v('f_email'), pays:$('f_pays').value, nn:v('f_nn'), iban:v('f_iban'), accord:$('f_ok').checked };
   if(!f.prenom||!f.nom||!f.rue||!f.numero||!f.cp||!f.ville||!f.tel||!f.nn||!f.iban) return ferr('Remplis tous les champs (seul l’email est facultatif).');
   if(SIG_VIDE) return ferr('Signe dans le cadre blanc avec ton doigt.');
   if(CONVENTION && !CONV_LU) return ferr('Ouvre d’abord la fiche bénévole (bouton orange en haut) et lis-la.');
@@ -131,16 +137,15 @@ function envoyerFiche(){
   google.script.run.withSuccessHandler(function(r){
     retenir($('lieu').value, f.prenom + ' ' + f.nom, $('poste').value);
     $('fichebox').style.display='none';
-    $('done').innerHTML='<div>Merci ' + r.prenom + ' !</div><div class="big">✓</div><div>Ta fiche bénévole est signée pour cet événement.</div><p class="sub">Tu n’as plus rien à faire : le jour J, pointe simplement ton arrivée avec le QR.</p>';
-    $('done').style.display='block'; window.scrollTo(0,0);
+    montrer('<div>Merci ' + r.prenom + ' !</div><div class="big">✓</div><div>Ta fiche bénévole est signée pour cet événement.</div><p class="sub">Tu n’as plus rien à faire : le jour J, pointe simplement ton arrivée avec le QR.</p>');
   }).withFailureHandler(function(e){ b.disabled=false; b.textContent='Signer ma fiche'; ferr(e.message); }).apiSignerFiche(f, $('f_sig').toDataURL('image/png'));
 }
 function retenir(l,n,p){ try { localStorage.setItem(CLE_MOI, JSON.stringify({lieu:l, nom:n, poste:p})); } catch (e) {} }
 function demanderFin(){
   err(''); var n=$('nom').value.trim(); if(!n) return err('Indique ton prénom et ton nom.');
-  var h=new Date(), hh=('0'+h.getHours()).slice(-2)+':'+('0'+h.getMinutes()).slice(-2), c=$('conf');
-  c.innerHTML='<b>Terminer ton shift maintenant (' + hh + ') ?</b><div style="display:flex;gap:8px;margin-top:10px"><button class="small" style="flex:1;padding:14px" onclick="finir()">Oui, je termine</button><button class="small sec" style="flex:1;padding:14px" onclick="annulerFin()">Non</button></div>';
-  c.style.display='block';
+  var h=new Date(), hh=('0'+h.getHours()).slice(-2)+':'+('0'+h.getMinutes()).slice(-2);
+  $('confbox').innerHTML='<b>' + n + '</b><br>Terminer ton shift maintenant (' + hh + ') ?<div style="display:flex;gap:10px;margin-top:18px"><button style="flex:1;margin:0" onclick="finir()">Oui, je termine</button><button class="sec" style="flex:1;margin:0" onclick="annulerFin()">Non</button></div>';
+  $('conf').style.display='block';
 }
 function annulerFin(){ $('conf').style.display='none'; }
 function finir(){
@@ -152,11 +157,10 @@ function finir(){
     google.script.run.withSuccessHandler(function(r){
       b.disabled=false; b.textContent='Je termine mon shift'; retenir(r.lieu, n, r.poste);
       $('form').style.display='none';
-      $('done').innerHTML='<div>Merci ' + r.prenom + ' !</div><div class="big">' + r.heure + '</div><div>Fin de shift enregistrée · ' + r.lieu + ' · ' + r.poste + '</div><p class="sub">Arrivée : ' + r.arrivee + '. Note aussi ta fin sur la feuille papier.</p>' +
+      montrer('<div>✅ Shift terminé, merci ' + r.prenom + ' !</div><div class="big">' + r.heure + '</div><div>Fin de shift enregistrée · ' + r.lieu + ' · ' + r.poste + '</div><p class="sub">Arrivée : ' + r.arrivee + '. Note aussi ta fin sur la feuille papier.</p>' +
         (r.signee?'':'<p class="warn">⚠ Pas de fiche volontaire signée à ton nom : sans elle, tu ne peux pas être payé·e.</p>' +
           (LIEN_FICHE?'<a href="' + LIEN_FICHE + '"' + (FICHE_INTERNE?'':' target="_blank" rel="noopener"') + '><button>Signer ma fiche volontaire</button></a>':'')) +
-        '<button class="sec" onclick="location.reload()">Retour</button>';
-      $('done').style.display='block';
+        '<button class="sec" onclick="location.reload()">Retour</button>');
     }).withFailureHandler(function(e){ b.disabled=false; b.textContent='Je termine mon shift'; err(e.message); }).apiFinir(l,n,geo);
   });
 }
@@ -169,11 +173,13 @@ $('nom').addEventListener('input', function(){
 });
 function position(cb){
   if(!navigator.geolocation) return cb({err:'indispo'});
-  var fini=false, t=setTimeout(function(){ if(!fini){ fini=true; cb({err:'delai'}); } }, 12000);
-  navigator.geolocation.getCurrentPosition(
-    function(q){ if(fini) return; fini=true; clearTimeout(t); cb({lat:q.coords.latitude, lng:q.coords.longitude, acc:Math.round(q.coords.accuracy)}); },
-    function(e){ if(fini) return; fini=true; clearTimeout(t); cb({err: e.code===1 ? 'refus' : 'indispo'}); },
-    {enableHighAccuracy:true, timeout:10000, maximumAge:60000});
+  var fini=false, t=setTimeout(function(){ if(!fini){ fini=true; cb({err:'delai'}); } }, 25000);
+  function ok(q){ if(fini) return; fini=true; clearTimeout(t); cb({lat:q.coords.latitude, lng:q.coords.longitude, acc:Math.round(q.coords.accuracy)}); }
+  function ko(e){ if(fini) return; fini=true; clearTimeout(t); cb({err: e.code===1 ? 'refus' : 'indispo'}); }
+  navigator.geolocation.getCurrentPosition(ok, function(e){
+      if (e.code===1) return ko(e);                       // refus : inutile de réessayer
+      navigator.geolocation.getCurrentPosition(ok, ko, {enableHighAccuracy:false, timeout:12000, maximumAge:300000});   // repli : position approximative
+    }, {enableHighAccuracy:true, timeout:10000, maximumAge:120000});
 }
 function pointer(transfert){
   err(''); var l=$('lieu').value, n=$('nom').value.trim(), p=$('poste').value;
@@ -190,11 +196,10 @@ function envoyer(l,n,p,transfert,geo){
         b.onclick=function(){ b.remove(); pointer(true); }; $('err').appendChild(b); return; }
       return err('Tu es déjà pointé·e ici (' + r.poste + ') depuis ' + r.heure + '. Si c\'est une erreur, vois ton respo.'); }
     retenir(l,n,p); $('form').style.display='none';
-    $('done').innerHTML=(r.transfere?'<p class="warn">Fin enregistrée à ' + r.transfere + ' à ' + r.heure + '.</p>':'') + '<div>Bienvenue ' + r.prenom + ' !</div><div class="big">' + r.heure + '</div><div>' + r.lieu + ' · ' + r.poste + '</div>' +
+    montrer((r.transfere?'<p class="warn">Fin enregistrée à ' + r.transfere + ' à ' + r.heure + '.</p>':'') + '<div>✅ Arrivée enregistrée. Bienvenue ' + r.prenom + ' !</div><div class="big">' + r.heure + '</div><div>' + r.lieu + ' · ' + r.poste + '</div>' +
       (r.signee?'':'<p class="warn">⚠ Pas de fiche volontaire signée à ton nom : signe-la avant la fin de ton shift.</p>' +
         (LIEN_FICHE?'<a href="' + LIEN_FICHE + '"' + (FICHE_INTERNE?'':' target="_blank" rel="noopener"') + '><button>Signer ma fiche volontaire</button></a>':'')) +
-      '<button class="sec" onclick="location.reload()">Pointer quelqu\'un d\'autre</button>';
-    $('done').style.display='block';
+      '<button class="sec" onclick="location.reload()">Pointer quelqu\'un d\'autre</button>');
   }).withFailureHandler(function(e){$('go').disabled=false;$('go').textContent='Je suis arrivé·e';err(e.message)}).apiPointer(l,n,p,!!transfert,geo);
 }
 </script><script>
